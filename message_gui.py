@@ -7,6 +7,7 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import os
+from cryptography.fernet import Fernet
 
 # Email configuration - Update these with your email settings
 EMAIL_CONFIG = {
@@ -14,11 +15,35 @@ EMAIL_CONFIG = {
     'password': 'iteobllpietzhdmz',   # Change to your app password
 }
 
+# Encryption key - same key used in proxy.py for consistency
+ENCRYPTION_KEY = b'XCF6soFWJvof7EdptuuFHrEZKiziUxzblPDjWoefPpE='
+
+def get_cipher():
+    """Get Fernet cipher for encryption/decryption"""
+    return Fernet(ENCRYPTION_KEY)
+
+def encrypt_data(data):
+    """Encrypt data using Fernet"""
+    if not data:
+        return ""
+    cipher = get_cipher()
+    return cipher.encrypt(data.encode()).decode()
+
+def decrypt_data(encrypted_data):
+    """Decrypt data using Fernet"""
+    if not encrypted_data:
+        return ""
+    try:
+        cipher = get_cipher()
+        return cipher.decrypt(encrypted_data.encode()).decode()
+    except:
+        return encrypted_data
+
 class MessageGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("Client Message Sender")
-        self.root.geometry("600x450")
+        self.root.title("Client Message Sender & User Approval")
+        self.root.geometry("700x600")
         self.root.resizable(False, False)
         
         # Load sender credentials from EMAIL_CONFIG
@@ -31,15 +56,30 @@ class MessageGUI:
         # Title
         title_label = tk.Label(
             self.root,
-            text="Send Message to Client",
+            text="Helios Admin Panel",
             font=("Arial", 18, "bold"),
             bg='#f0f0f0',
             fg='#333333'
         )
-        title_label.pack(pady=20)
+        title_label.pack(pady=15)
         
-        # Create main frame
-        main_frame = ttk.Frame(self.root)
+        # Create notebook for tabs
+        notebook = ttk.Notebook(self.root)
+        notebook.pack(padx=10, pady=10, fill="both", expand=True)
+        
+        # Tab 1: Send Messages
+        self.messages_frame = ttk.Frame(notebook)
+        notebook.add(self.messages_frame, text="Send Messages")
+        self.setup_messages_tab()
+        
+        # Tab 2: Approve Users
+        self.approval_frame = ttk.Frame(notebook)
+        notebook.add(self.approval_frame, text="Approve Users")
+        self.setup_approval_tab()
+    
+    def setup_messages_tab(self):
+        """Setup the send messages tab"""
+        main_frame = ttk.Frame(self.messages_frame)
         main_frame.pack(padx=20, pady=10, fill="both", expand=True)
         
         # Status label showing if credentials are configured
@@ -71,7 +111,7 @@ class MessageGUI:
         
         # Message field
         ttk.Label(main_frame, text="Message:").grid(row=4, column=0, sticky="nw", pady=5)
-        self.message_text = tk.Text(main_frame, height=8, width=40, wrap=tk.WORD)
+        self.message_text = tk.Text(main_frame, height=6, width=40, wrap=tk.WORD)
         self.message_text.grid(row=4, column=1, pady=5, padx=10)
         
         # Insert default message
@@ -99,11 +139,11 @@ Helios Team"""
             command=self.send_message,
             bg='#4CAF50',
             fg='white',
-            font=("Arial", 12, "bold"),
-            padx=20,
-            pady=10
+            font=("Arial", 11, "bold"),
+            padx=15,
+            pady=8
         )
-        send_button.pack(side="left", padx=10)
+        send_button.pack(side="left", padx=5)
         
         # Clear button
         clear_button = tk.Button(
@@ -112,11 +152,11 @@ Helios Team"""
             command=self.clear_fields,
             bg='#FF9800',
             fg='white',
-            font=("Arial", 12, "bold"),
-            padx=20,
-            pady=10
+            font=("Arial", 11, "bold"),
+            padx=15,
+            pady=8
         )
-        clear_button.pack(side="left", padx=10)
+        clear_button.pack(side="left", padx=5)
         
         # View history button
         history_button = tk.Button(
@@ -125,11 +165,11 @@ Helios Team"""
             command=self.view_history,
             bg='#2196F3',
             fg='white',
-            font=("Arial", 12, "bold"),
-            padx=20,
-            pady=10
+            font=("Arial", 11, "bold"),
+            padx=15,
+            pady=8
         )
-        history_button.pack(side="left", padx=10)
+        history_button.pack(side="left", padx=5)
         
         # Configure Credentials button
         config_button = tk.Button(
@@ -138,11 +178,249 @@ Helios Team"""
             command=self.configure_credentials,
             bg='#9C27B0',
             fg='white',
-            font=("Arial", 12, "bold"),
-            padx=20,
-            pady=10
+            font=("Arial", 11, "bold"),
+            padx=15,
+            pady=8
         )
-        config_button.pack(side="left", padx=10)
+        config_button.pack(side="left", padx=5)
+    
+    def setup_approval_tab(self):
+        """Setup the user approval tab"""
+        main_frame = ttk.Frame(self.approval_frame)
+        main_frame.pack(padx=20, pady=10, fill="both", expand=True)
+        
+        # Title
+        title = tk.Label(
+            main_frame,
+            text="Pending Applications",
+            font=("Arial", 14, "bold"),
+            bg='#f0f0f0'
+        )
+        title.pack(pady=10)
+        
+        # List frame with scrollbar
+        list_frame = tk.Frame(main_frame)
+        list_frame.pack(fill="both", expand=True, pady=10)
+        
+        scrollbar = ttk.Scrollbar(list_frame)
+        scrollbar.pack(side="right", fill="y")
+        
+        self.approval_listbox = tk.Listbox(
+            list_frame,
+            yscrollcommand=scrollbar.set,
+            font=("Arial", 10),
+            height=12
+        )
+        self.approval_listbox.pack(side="left", fill="both", expand=True)
+        scrollbar.config(command=self.approval_listbox.yview)
+        
+        # Refresh button
+        refresh_btn = tk.Button(
+            main_frame,
+            text="Refresh List",
+            command=self.load_pending_applications,
+            bg='#2196F3',
+            fg='white',
+            font=("Arial", 11, "bold"),
+            padx=20,
+            pady=8
+        )
+        refresh_btn.pack(pady=5)
+        
+        # Approve button
+        approve_btn = tk.Button(
+            main_frame,
+            text="Approve Selected",
+            command=self.approve_selected_user,
+            bg='#4CAF50',
+            fg='white',
+            font=("Arial", 11, "bold"),
+            padx=20,
+            pady=8
+        )
+        approve_btn.pack(pady=5)
+        
+        # Load initial list
+        self.load_pending_applications()
+    
+    def load_pending_applications(self):
+        """Load pending applications from CSV"""
+        self.approval_listbox.delete(0, tk.END)
+        
+        try:
+            with open('signups.csv', 'r') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if row and row.get('Status', '').lower() == 'pending':
+                        display_text = f"{row.get('Full Name', '')} {row.get('Last Name', '')} - {row.get('Email', '')}"
+                        self.approval_listbox.insert(tk.END, display_text)
+            
+            if self.approval_listbox.size() == 0:
+                self.approval_listbox.insert(tk.END, "No pending applications")
+        
+        except FileNotFoundError:
+            self.approval_listbox.insert(tk.END, "signups.csv file not found")
+    
+    def approve_selected_user(self):
+        """Approve the selected user"""
+        selection = self.approval_listbox.curselection()
+        
+        if not selection:
+            messagebox.showwarning("Warning", "Please select a user to approve")
+            return
+        
+        selected_item = self.approval_listbox.get(selection[0])
+        
+        if "No pending applications" in selected_item or "not found" in selected_item:
+            messagebox.showwarning("Warning", "No valid application selected")
+            return
+        
+        # Extract email from the display text (last item after " - ")
+        try:
+            email = selected_item.split(" - ")[-1].strip()
+        except:
+            messagebox.showerror("Error", "Could not parse email from selection")
+            return
+        
+        # Confirm approval
+        if not messagebox.askyesno("Confirm", f"Approve application for {email}?"):
+            return
+        
+        # Update CSV file
+        try:
+            rows = []
+            found = False
+            fieldnames = None
+            
+            with open('signups.csv', 'r') as f:
+                reader = csv.DictReader(f)
+                fieldnames = reader.fieldnames
+                for row in reader:
+                    if row.get('Email', '').lower() == email.lower():
+                        row['Status'] = 'approved'
+                        found = True
+                        user_name = row.get('Full Name', '')
+                        user_email = row.get('Email', '')
+                    rows.append(row)
+            
+            if not found:
+                messagebox.showerror("Error", "User not found in database")
+                return
+            
+            # Write updated CSV
+            with open('signups.csv', 'w', newline='') as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(rows)
+            
+            # Send approval email
+            try:
+                subject = "Helios - Application Approved!"
+                message = f"""Your Helios application has been approved!
+
+You can now log in to the system using your credentials.
+
+Welcome to the Helios community!
+
+Best regards,
+Helios Team"""
+                
+                msg = MIMEMultipart('alternative')
+                msg['From'] = self.sender_email
+                msg['To'] = email
+                msg['Subject'] = subject
+                
+                html_message = f"""
+                <html>
+                    <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+                        <div style="background-color: white; padding: 30px; border-radius: 10px; max-width: 500px; margin: 0 auto;">
+                            <h2 style="color: #4CAF50;">✓ Application Approved!</h2>
+                            <p style="color: #666;">Congratulations {user_name}!</p>
+                            <p style="color: #666;">Your Helios application has been approved.</p>
+                            <p style="color: #666;">You can now log in to the system using your credentials.</p>
+                            <p style="color: #999; font-size: 13px;">Welcome to the Helios community!</p>
+                            <p style="color: #999; font-size: 13px;">Best regards,<br>Helios Team</p>
+                        </div>
+                    </body>
+                </html>
+                """
+                
+                msg.attach(MIMEText(message, 'plain'))
+                msg.attach(MIMEText(html_message, 'html'))
+                
+                server = smtplib.SMTP('smtp.gmail.com', 587)
+                server.starttls()
+                server.login(self.sender_email, self.sender_password)
+                server.send_message(msg)
+                server.quit()
+            except Exception as e:
+                print(f"Email error: {str(e)}")
+            
+            # Log to message history
+            with open('message_log.csv', 'a', newline='') as f:
+                writer = csv.writer(f)
+                f.seek(0, 2)
+                if f.tell() == 0:
+                    writer.writerow(['Timestamp', 'Sender Email', 'Client Email', 'Client Name', 'Subject', 'Message', 'Status'])
+                
+                writer.writerow([
+                    datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    self.sender_email,
+                    email,
+                    user_name,
+                    "Application Approved",
+                    "User application has been approved",
+                    'Sent'
+                ])
+            
+            # Add to proxy_users.csv with encrypted credentials
+            try:
+                # Get username from the CSV record
+                username = rows[0].get('Username', '') if rows else ''
+                
+                if not username:
+                    messagebox.showerror("Error", "Username not found in application data")
+                    return
+                
+                # Encrypt the password
+                encrypted_password = encrypt_data(rows[0].get('Password', '')) if rows else encrypt_data('')
+                
+                # Check if user already exists
+                user_exists = False
+                proxy_rows = []
+                
+                try:
+                    with open('proxy_users.csv', 'r') as f:
+                        reader = csv.DictReader(f)
+                        for row in reader:
+                            if row.get('username', '') == username:
+                                user_exists = True
+                            proxy_rows.append(row)
+                except FileNotFoundError:
+                    pass
+                
+                if not user_exists:
+                    # Add new user to proxy_users.csv (username and password only)
+                    new_user = {
+                        'username': username,
+                        'password_encrypted': encrypted_password
+                    }
+                    proxy_rows.append(new_user)
+                    
+                    with open('proxy_users.csv', 'w', newline='') as f:
+                        fieldnames = ['username', 'password_encrypted']
+                        writer = csv.DictWriter(f, fieldnames=fieldnames)
+                        writer.writeheader()
+                        writer.writerows(proxy_rows)
+                
+            except Exception as e:
+                print(f"Proxy users error: {str(e)}")
+            
+            messagebox.showinfo("Success", f"User {user_name} has been approved!\nApproval email sent to {email}\nProxy Username: {username}\nAdded to proxy logins with encrypted credentials")
+            self.load_pending_applications()
+        
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to approve user: {str(e)}")
     
     def load_credentials(self):
         """Load sender email and password from EMAIL_CONFIG."""

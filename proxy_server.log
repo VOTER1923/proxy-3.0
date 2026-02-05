@@ -88,3 +88,123 @@
 [*] Monitor connection from 192.168.124.9:49267
 [*] Monitor connection from 192.168.124.9:49268
 [*] Monitor connection from 192.168.124.9:49275
+[*] HTTPS Proxy Server with Persistent Caching
+[*] Listening on 192.168.68.84:4000
+[*] Monitor listening on 192.168.68.84:4001
+[*] Cache TTL: 180 seconds
+[*] Cache file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_cache.json
+[*] Users file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_users.csv (encrypted)
+[*] Auto-save interval: 60 seconds
+[*] Max cached connections: 100
+[*] Valid users:
+     - jhon:1
+[*] Ready to accept connections...
+[*] Monitor server started on 192.168.68.84:4001
+[*] Monitor connection from 192.168.68.84:64917
+[*] Monitor connection from 192.168.68.84:64918
+[*] Monitor connection from 192.168.68.84:64926
+[*] Monitor connection from 192.168.68.84:53860
+[*] HTTPS Proxy Server with Persistent Caching
+[*] Listening on 192.168.68.84:4000
+[*] Monitor listening on 192.168.68.84:4001
+[*] Cache TTL: 180 seconds
+[*] Cache file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_cache.json
+[*] Users file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_users.csv (encrypted)
+[*] Auto-save interval: 60 seconds
+[*] Max cached connections: 100
+[*] Valid users:
+     - jhon:1
+[*] Ready to accept connections...
+[*] Monitor server started on 192.168.68.84:4001
+[*] Monitor connection from 192.168.68.84:53790
+[*] Monitor connection from 192.168.68.84:53791
+[*] Monitor connection from 192.168.68.84:53792
+[*] Monitor connection from 192.168.68.84:53802
+[*] Monitor connection from 192.168.68.84:53803
+[*] Monitor connection from 192.168.68.84:62839
+[*] HTTPS Proxy Server with Persistent Caching
+[*] Listening on 192.168.68.84:4000
+[*] Monitor listening on 192.168.68.84:4001
+[*] Cache TTL: 180 seconds
+[*] Cache file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_cache.json
+[*] Users file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_users.csv (encrypted)
+[*] Auto-save interval: 60 seconds
+[*] Max cached connections: 100
+[*] Valid users:
+[*] Ready to accept connections...
+[*] Monitor server started on 192.168.68.84:4001
+[*] Monitor connection from 192.168.68.84:62865
+[*] Monitor connection from 192.168.68.84:53369
+[*] Monitor connection from 192.168.68.84:53370
+[*] HTTPS Proxy Server with Persistent Caching
+[*] Listening on 192.168.68.84:4000
+[*] Monitor listening on 192.168.68.84:4001
+[*] Cache TTL: 180 seconds
+[*] Cache file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_cache.json
+[*] Users file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_users.csv (encrypted)
+[*] Auto-save interval: 60 seconds
+[*] Max cached connections: 100
+[*] Valid users:
+     - plexalexhowe001:1234567
+[*] Ready to accept connections...
+[*] Monitor server started on 192.168.68.84:4001
+[*] Monitor connection from 192.168.68.84:53371
+[*] Connection from 192.168.68.84:59560
+[*] Connection from 192.168.68.84:55054
+[*] Authenticated user: plexalexhowe001 from device 192.168.68.84
+[*] Connection from 192.168.68.84:51022
+[*] Authenticated user: plexalexhowe001 from device 192.168.68.84
+[*] Connection from 192.168.68.84:54994
+[*] Authenticated user: plexalexhowe001 from device 192.168.68.84
+[*] Connection from 192.168.68.84:54995
+[*] Connection from 192.168.68.84:50868
+[*] Authenticated user: plexalexhowe001 from device 192.168.68.84
+[*] Connection from 192.168.68.84:63326
+[*] Authenticated user: plexalexhowe001 from device 192.168.68.84
+[*] HTTPS Proxy Server with Persistent Caching
+[*] Listening on 192.168.68.84:4000
+[*] Monitor listening on 192.168.68.84:4001
+[*] Cache TTL: 180 seconds
+[*] Cache file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_cache.json
+[*] Users file: C:\Users\28504\OneDrive - Marymede Catholic College\year 12\IT\program\apk phone\proxy\proxy_users.csv (encrypted)
+[*] Auto-save interval: 60 seconds
+[*] Max cached connections: 100
+[*] Valid users:
+     - plexalexhowe001:1234567
+[*] Ready to accept connections...
+[*] Monitor server started on 192.168.68.84:4001
+[*] Monitor connection from 192.168.68.84:50005
+[*] Monitor connection from 192.168.68.84:50006
+[*] Monitor connection from 192.168.68.84:50007
+[*] Monitor connection from 192.168.68.84:60388
+[*] Monitor connection from 192.168.68.84:61877
+[*] Connection from 192.168.68.84:61880
+[*] Connection from 192.168.68.84:53741
+[*] Connection from 192.168.68.84:49173
+[*] Connection from 192.168.68.84:51544
+[*] Connection from 192.168.68.84:51545
+[*] Connection from 192.168.68.84:51546
+[*] Connection from 192.168.68.84:61456
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:49713
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:57528
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:56206
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:52057
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:54886
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:60187
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:59679
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:62076
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:55782
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Connection from 192.168.68.84:63091
+[*] Authenticated user: alex from device 192.168.68.84
+[*] Monitor connection from 192.168.68.84:63093
+[*] Monitor connection from 192.168.68.84:63094

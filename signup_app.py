@@ -92,7 +92,7 @@ def send_verification_email(email, code):
         traceback.print_exc()
         return False
 
-def send_signup_notification(full_name, last_name, email, year_level, house, password=None):
+def send_signup_notification(username, full_name, last_name, email, year_level, house, password=None):
     """Send signup notification email to admin with applicant details"""
     try:
         subject = f"New Helios Application Submission - {full_name} {last_name}"
@@ -106,6 +106,10 @@ def send_signup_notification(full_name, last_name, email, year_level, house, pas
                     <div style="background-color: #f9f9f9; padding: 20px; border-left: 4px solid #E8C547; margin: 20px 0;">
                         <h3 style="color: #333; margin-top: 0;">Applicant Information</h3>
                         <table style="width: 100%; border-collapse: collapse;">
+                            <tr style="border-bottom: 1px solid #e0e0e0;">
+                                <td style="padding: 12px; font-weight: 600; color: #333; width: 30%;">Proxy Username:</td>
+                                <td style="padding: 12px; color: #555;">{username}</td>
+                            </tr>
                             <tr style="border-bottom: 1px solid #e0e0e0;">
                                 <td style="padding: 12px; font-weight: 600; color: #333; width: 30%;">Full Name:</td>
                                 <td style="padding: 12px; color: #555;">{full_name}</td>
@@ -292,10 +296,18 @@ def submit_signup():
         data = request.get_json()
         
         # Validate required fields
-        required_fields = ['full_name', 'last_name', 'year_level', 'house', 'password']
+        required_fields = ['username', 'full_name', 'last_name', 'year_level', 'house', 'password']
         for field in required_fields:
             if not data.get(field):
                 return jsonify({'success': False, 'message': f'{field} is required'}), 400
+        
+        # Validate username format (alphanumeric and underscore only)
+        username = data.get('username', '').strip()
+        if not username or not all(c.isalnum() or c == '_' for c in username):
+            return jsonify({'success': False, 'message': 'Username must contain only letters, numbers, and underscores'}), 400
+        
+        if len(username) < 3 or len(username) > 20:
+            return jsonify({'success': False, 'message': 'Username must be between 3 and 20 characters'}), 400
         
         # Validate password length
         password = data.get('password', '')
@@ -316,13 +328,15 @@ def submit_signup():
         
         # Save to CSV file
         signup_data = [
+            username,
             data.get('full_name'),
             data.get('last_name'),
             email,
             year_level,
             data.get('house'),
             password,
-            datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'pending'  # Auto-set status to pending
         ]
         
         try:
@@ -330,13 +344,14 @@ def submit_signup():
                 writer = csv.writer(f)
                 # Write header if file is empty
                 if f.tell() == 0:
-                    writer.writerow(['Full Name', 'Last Name', 'Email', 'Year Level', 'House', 'Password', 'Signup Time'])
+                    writer.writerow(['Username', 'Full Name', 'Last Name', 'Email', 'Year Level', 'House', 'Password', 'Signup Time', 'Status'])
                 writer.writerow(signup_data)
         except Exception as e:
             return jsonify({'success': False, 'message': f'Error saving data: {str(e)}'}), 500
         
         # Send notification email to admin with signup details
         send_signup_notification(
+            username,
             data.get('full_name'),
             data.get('last_name'),
             email,
@@ -365,6 +380,197 @@ def review_pending():
     full_name = session.get('review_full_name', '')
     password = session.get('review_password', '')
     return render_template('review_pending.html', email=email, full_name=full_name, password=password)
+
+@app.route('/api/check-approval', methods=['POST'])
+def check_approval():
+    """Check if a user's application has been approved"""
+    try:
+        data = request.get_json()
+        # Accept either email or username for checking
+        email = data.get('email', '').strip().lower() if data.get('email') else ''
+        username = data.get('username', '').strip().lower() if data.get('username') else ''
+        password = data.get('password', '').strip()
+        
+        if not password or (not email and not username):
+            return jsonify({'success': False, 'message': 'Email/Username and password required'}), 400
+        
+        # Read signups.csv to check approval status
+        try:
+            found = False
+            with open('signups.csv', 'r') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if row and row.get('Password') == password:
+                        # Check by email or username
+                        email_match = email and row.get('Email', '').lower() == email
+                        username_match = username and row.get('Username', '').lower() == username
+                        
+                        if email_match or username_match:
+                            found = True
+                            # Check if approved
+                            status = row.get('Status', 'pending').lower()
+                            if status == 'approved':
+                                return jsonify({
+                                    'success': True,
+                                    'approved': True,
+                                    'message': 'Application approved!',
+                                    'user': {
+                                        'name': row.get('Full Name', ''),
+                                        'email': row.get('Email', ''),
+                                        'username': row.get('Username', '')
+                                    }
+                                }), 200
+                            else:
+                                return jsonify({
+                                    'success': True,
+                                    'approved': False,
+                                    'message': f'Application still under review. Status: {status}',
+                                    'status': status
+                                }), 200
+            
+            if not found:
+                return jsonify({'success': False, 'message': 'Invalid email/username or password'}), 401
+                
+        except FileNotFoundError:
+            return jsonify({'success': False, 'message': 'Unable to check approval status at this time'}), 500
+    
+    except Exception as e:
+        print(f"[ERROR] check_approval: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
+@app.route('/api/request-password-change', methods=['POST'])
+def request_password_change():
+    """Request a password change"""
+    try:
+        data = request.get_json()
+        email = data.get('email', '').strip()
+        
+        if not email:
+            return jsonify({'success': False, 'message': 'Email is required'}), 400
+        
+        # Send password change request email
+        try:
+            subject = "Helios - Password Change Request"
+            body = f"""
+            <html>
+                <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+                    <div style="background-color: white; padding: 30px; border-radius: 10px; max-width: 500px; margin: 0 auto;">
+                        <h2 style="color: #333;">Password Change Request</h2>
+                        <p style="color: #666;">You have requested a password change for your Helios account.</p>
+                        <p style="color: #666;">Please contact the Helios admissions office to process your password change request.</p>
+                        <p style="color: #666;"><strong>Email:</strong> {EMAIL_CONFIG['admin_email']}</p>
+                        <p style="color: #999; font-size: 12px;">If you did not request this change, please ignore this email.</p>
+                    </div>
+                </body>
+            </html>
+            """
+            
+            msg = MIMEMultipart('alternative')
+            msg['Subject'] = subject
+            msg['From'] = EMAIL_CONFIG['sender']
+            msg['To'] = email
+            
+            msg.attach(MIMEText(body, 'html'))
+            
+            # Send email
+            send_email_async(
+                EMAIL_CONFIG['sender'],
+                EMAIL_CONFIG['password'],
+                EMAIL_CONFIG['smtp_server'],
+                EMAIL_CONFIG['smtp_port'],
+                msg
+            )
+            
+            return jsonify({'success': True, 'message': 'Password change request sent to your email'}), 200
+        except Exception as e:
+            print(f"[EMAIL ERROR] Error sending password change request: {str(e)}")
+            return jsonify({'success': False, 'message': 'Error sending email. Please try again later.'}), 500
+    
+    except Exception as e:
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
+
+@app.route('/api/approve-user', methods=['POST'])
+def approve_user():
+    """Approve a user application by email (admin function)"""
+    try:
+        data = request.get_json()
+        email = data.get('email', '').strip().lower()
+        admin_key = data.get('admin_key', '')
+        
+        if not email or not admin_key:
+            return jsonify({'success': False, 'message': 'Email and admin key required'}), 400
+        
+        # Check admin key (can be configured in environment)
+        admin_password = os.getenv('ADMIN_KEY', 'admin123')
+        if admin_key != admin_password:
+            return jsonify({'success': False, 'message': 'Invalid admin key'}), 403
+        
+        # Read CSV, find user, and update status
+        try:
+            rows = []
+            found = False
+            
+            with open('signups.csv', 'r') as f:
+                reader = csv.DictReader(f)
+                fieldnames = reader.fieldnames
+                for row in reader:
+                    if row.get('Email', '').lower() == email:
+                        row['Status'] = 'approved'
+                        found = True
+                        user_name = row.get('Full Name', '')
+                    rows.append(row)
+            
+            if not found:
+                return jsonify({'success': False, 'message': 'User not found'}), 404
+            
+            # Write updated CSV
+            with open('signups.csv', 'w', newline='') as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(rows)
+            
+            # Send approval email to user
+            try:
+                subject = "Helios - Application Approved!"
+                body = f"""
+                <html>
+                    <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+                        <div style="background-color: white; padding: 30px; border-radius: 10px; max-width: 500px; margin: 0 auto;">
+                            <h2 style="color: #4CAF50;">✓ Application Approved!</h2>
+                            <p style="color: #666;">Congratulations! Your Helios application has been approved.</p>
+                            <p style="color: #666;">You can now log in using your credentials:</p>
+                            <p style="color: #333;"><strong>Email:</strong> {email}</p>
+                            <p style="color: #999; font-size: 13px;">Welcome to the Helios community!</p>
+                        </div>
+                    </body>
+                </html>
+                """
+                
+                msg = MIMEMultipart('alternative')
+                msg['Subject'] = subject
+                msg['From'] = EMAIL_CONFIG['sender']
+                msg['To'] = email
+                
+                msg.attach(MIMEText(body, 'html'))
+                
+                send_email_async(
+                    EMAIL_CONFIG['sender'],
+                    EMAIL_CONFIG['password'],
+                    EMAIL_CONFIG['smtp_server'],
+                    EMAIL_CONFIG['smtp_port'],
+                    msg
+                )
+            except Exception as e:
+                print(f"[EMAIL ERROR] Error sending approval email: {str(e)}")
+            
+            return jsonify({'success': True, 'message': f'User {email} has been approved'}), 200
+        
+        except Exception as e:
+            print(f"[ERROR] approve_user file operation: {str(e)}")
+            return jsonify({'success': False, 'message': 'Error updating user status'}), 500
+    
+    except Exception as e:
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'}), 500
 
 if __name__ == '__main__':
     app.run(debug=DEBUG_MODE, host=SERVER_HOST, port=SERVER_PORT)

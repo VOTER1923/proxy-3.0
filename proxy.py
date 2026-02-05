@@ -88,7 +88,12 @@ def get_or_create_key():
     """Get encryption key from file, or create one if it doesn't exist."""
     if os.path.exists(ENCRYPTION_KEY_FILE):
         with open(ENCRYPTION_KEY_FILE, 'rb') as f:
-            return f.read()
+            key_content = f.read().strip()
+            # Handle both binary and text (base64) formats
+            if key_content.startswith(b'-----'):
+                return key_content  # Binary format
+            else:
+                return key_content  # Base64 text format
     else:
         key = Fernet.generate_key()
         with open(ENCRYPTION_KEY_FILE, 'wb') as f:
@@ -97,7 +102,12 @@ def get_or_create_key():
         return key
 
 encryption_key = get_or_create_key()
-cipher = Fernet(encryption_key)
+try:
+    cipher = Fernet(encryption_key)
+except Exception as e:
+    print(f"[!] Error initializing cipher: {e}")
+    print(f"[!] Encryption key: {encryption_key}")
+    sys.exit(1)
 
 
 def encrypt_text(text):
@@ -163,6 +173,33 @@ def rebuild_auth_tokens():
         user_lower = user.lower()
         passwd_lower = passwd.lower()
         proxy_auth_tokens[base64.b64encode(f"{user_lower}:{passwd_lower}".encode()).decode()] = user_lower
+
+
+def start_user_reload_thread():
+    """Periodically reload users from CSV to pick up new approvals."""
+    last_modified_time = 0
+    
+    def reload_users_periodically():
+        nonlocal last_modified_time
+        while True:
+            try:
+                time.sleep(3)  # Check every 3 seconds for changes
+                
+                # Check if the CSV file has been modified
+                if os.path.exists(USERS_FILE):
+                    current_modified_time = os.path.getmtime(USERS_FILE)
+                    
+                    # If the file has been modified, reload users
+                    if current_modified_time > last_modified_time:
+                        last_modified_time = current_modified_time
+                        load_users_from_csv()
+                        print(f"[*] Reloaded users due to file modification")
+            except Exception as e:
+                print(f"[!] Error in user reload thread: {e}")
+    
+    reload_thread = threading.Thread(target=reload_users_periodically, daemon=True)
+    reload_thread.start()
+    return reload_thread
 
 
 # ============================
@@ -1038,6 +1075,9 @@ def start_proxy():
     
     # Start auto-save thread
     cache_manager.start_auto_save()
+    
+    # Start user reload thread (checks every 30 seconds for new approved users)
+    start_user_reload_thread()
     
     # Start monitor server
     monitor_thread = threading.Thread(target=start_monitor_server, daemon=True)
