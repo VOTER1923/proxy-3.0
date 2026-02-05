@@ -1,0 +1,7 @@
+{
+  "monitor_host": "202.7.242.246",
+  "monitor_port": 4001,
+  "cache_file": "proxy_cache.json",
+  "auto_refresh": true,
+  "refresh_interval": 5
+}
