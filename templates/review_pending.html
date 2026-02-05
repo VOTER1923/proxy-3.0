@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helios - Application Under Review</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E8C547 0%, #D4A946 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #DAA520;
+            font-size: 18px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .message-box {
+            background-color: #f0f4ff;
+            border-left: 4px solid #DAA520;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        .message-box h3 {
+            color: #DAA520;
+            margin-bottom: 10px;
+        }
+
+        .message-box p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .message-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .email-display {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border: 2px solid #DAA520;
+        }
+
+        .email-display label {
+            display: block;
+            color: #DAA520;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .email-display .email {
+            color: #333;
+            font-size: 18px;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .details-box {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .details-box h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .detail-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+            color: #666;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #E8C547 0%, #D4A946 100%);
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(218, 165, 32, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .waiting-text {
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background-color: #fff8e6;
+            color: #8B4513;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border: 1px solid #E8C547;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .success-icon {
+                font-size: 60px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success-icon">✓</div>
+
+        <span class="status-badge">Application Submitted</span>
+
+        <h1>Thank You!</h1>
+        <p class="subtitle">Your Helios application has been received and is under review</p>
+
+        <div class="message-box">
+            <h3>What happens next?</h3>
+            <p>Your application is currently being reviewed by our admission team. We will carefully assess your information and get back to you as soon as possible.</p>
+            <p>You will receive an email at the address below with further instructions and details about your application status.</p>
+        </div>
+
+        <div class="email-display">
+            <label>Application Email:</label>
+            <div class="email">{{ email }}</div>
+        </div>
+
+        <div class="details-box">
+            <h4>Your Login Details (When Approved)</h4>
+            <div class="detail-item">
+                <span class="detail-label">Name:</span>
+                <p style="margin-top: 5px; font-size: 16px; color: #333; font-weight: 500;">{{ full_name }}</p>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Password:</span>
+                <p style="margin-top: 5px; font-size: 16px; color: #333; font-weight: 500; font-family: monospace; letter-spacing: 1px;">{{ password }}</p>
+            </div>
+            <p style="margin-top: 15px; font-size: 13px; color: #E74C3C; font-weight: 500;">⚠️ Keep these credentials safe. You'll use them to log in once your application is approved.</p>
+        </div>
+            <h4>Important Information</h4>
+            <div class="detail-item">
+                <span class="detail-label">✓ Your application has been saved</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">✓ Check your email regularly</span>
+                <p style="margin-top: 5px; font-size: 13px; color: #999;">We may ask for additional information if needed</p>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">✓ Review timeframe</span>
+                <p style="margin-top: 5px; font-size: 13px; color: #999;">Applications are typically reviewed within 2-4 weeks</p>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">✓ Add us to your contacts</span>
+                <p style="margin-top: 5px; font-size: 13px; color: #999;">This helps ensure our emails don't go to your spam folder</p>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="window.location.href='/'">Start New Application</button>
+            <button class="btn-secondary" onclick="window.history.back()">Go Back</button>
+        </div>
+
+        <p class="waiting-text">If you have any questions, please contact Helios admissions office.</p>
+    </div>
+</body>
+</html>
